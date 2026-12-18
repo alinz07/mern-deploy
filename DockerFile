@@ -1,11 +1,16 @@
 # --- Dockerfile (root) ---
-FROM node:20-bullseye
+FROM node:20-bookworm
 
 # System deps for audio decode + phonemizer
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-    python3 python3-pip espeak-ng ffmpeg \
+    python3 python3-venv espeak-ng ffmpeg \
  && rm -rf /var/lib/apt/lists/*
+
+# Bookworm protects its system Python packages, so install app dependencies
+# in a virtual environment and make that Python the container default.
+RUN python3 -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
 
 # Keep CPU libs from spawning many threads (lower RAM)
 ENV OMP_NUM_THREADS=1 \
